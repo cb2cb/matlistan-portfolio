@@ -1,0 +1,766 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#fff8ec">
+<title>Matlistan</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fff8ec; --card:#fff; --ink:#2b2b3a; --muted:#736d62; --line:#f0e4d0;
+  --brand:#ff8a5c; --brand-dark:#e0683c; --green:#58cc02; --green-dark:#46a302; --red:#e5484d;
+  --ease-out:cubic-bezier(.23,1,.32,1); --ease-drawer:cubic-bezier(.32,.72,0,1);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,sans-serif;font-weight:700}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+.press{transition:transform 140ms var(--ease-out)}
+.press:active{transform:scale(.97)}
+.screen{max-width:520px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 0}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:12px}
+h1{font-weight:900;margin:0;font-size:30px;line-height:1.1}
+.soft{color:var(--muted);margin:0}
+.btn{font-weight:800;font-size:17px;padding:14px 24px;border-radius:16px;color:#fff;background:var(--brand);box-shadow:0 4px 0 var(--brand-dark)}
+.btn:disabled{opacity:.5}
+.btn.green{background:var(--green);box-shadow:0 4px 0 var(--green-dark)}
+.btn.white{background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--line)}
+.btn.red{background:var(--red);box-shadow:0 4px 0 #b8343a}
+.field{width:100%;border:0;border-radius:16px;padding:14px 16px;font-size:17px;background:#fff;box-shadow:inset 0 0 0 2px var(--line);outline:none}
+.field:focus{box-shadow:inset 0 0 0 2px var(--brand)}
+.stack{display:flex;flex-direction:column;gap:12px;width:100%;max-width:320px}
+.logo{width:180px;height:180px;animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-2deg)}}
+.logo.small{width:110px;height:110px}
+.loader{width:72px;height:72px;animation:hop .7s var(--ease-out) infinite alternate}
+@keyframes hop{to{transform:translateY(-14px) rotate(4deg)}}
+
+/* topp */
+.top{display:flex;align-items:center;gap:10px;padding:18px 16px 8px}
+.top h1{font-size:26px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.iconbtn{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none}
+.iconbtn svg{width:24px;height:24px}
+.avs{display:flex;align-items:center;padding:6px 0 6px 6px;min-height:44px}
+.title{flex:1;min-width:0;border:0;background:none;padding:0 0 2px;font-size:26px;font-weight:900;line-height:1.1;outline:none;text-overflow:ellipsis;border-bottom:2px dashed transparent;border-radius:0}
+.title:focus{border-bottom-color:var(--line)}
+.av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:900;color:#fff;margin-left:-6px;border:2.5px solid var(--bg);text-transform:uppercase}
+.av.add{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line);font-size:20px}
+.av.add.solo{background:var(--brand);color:#fff;box-shadow:none;width:36px;height:36px;margin:0}
+
+/* listor */
+.lists{padding:8px 16px 32px;display:flex;flex-direction:column;gap:10px}
+.lcard{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;display:flex;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:16px;text-align:left;box-shadow:0 3px 0 var(--line)}
+.lcard b{font-size:19px;flex:1}
+.lcard>span{color:var(--muted);font-size:15px}
+.newlist{display:flex;gap:8px}
+
+/* varor */
+.list{flex:1;padding:4px 0 120px}
+.sortpill{min-height:44px;margin:2px 16px 8px;align-self:flex-start;font-size:14px;font-weight:800;padding:8px 14px;border-radius:999px;background:#fff;box-shadow:0 2px 0 var(--line);display:inline-flex;gap:6px;align-items:center}
+.row{display:flex;align-items:center;background:#fff;margin:0 12px 8px;border-radius:16px;min-height:56px;box-shadow:0 2px 0 #0000000a;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y;position:relative;scroll-margin-bottom:100px}
+.row.fresh{animation:in 180ms var(--ease-out)}
+@keyframes in{from{opacity:0;transform:translateY(6px) scale(.98)}}
+@media (prefers-reduced-motion:reduce){.row.fresh{animation:none}}
+.row.shift{transition:transform 200ms var(--ease-out)}
+.row.lift{z-index:5;box-shadow:0 14px 30px #0000002a;transition:box-shadow 160ms}
+.row.settle{transition:transform 200ms var(--ease-out),box-shadow 200ms;box-shadow:0 2px 0 #0000000a}
+.row.flash{box-shadow:inset 0 0 0 3px var(--brand);animation:wiggle 360ms var(--ease-out)}
+@keyframes wiggle{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.row button:focus-visible{outline:3px solid var(--brand);outline-offset:-3px;border-radius:12px}
+.hit{flex:1;min-width:0;align-self:stretch;display:flex;align-items:center;padding-left:4px}
+.chkbtn{width:48px;align-self:stretch;display:grid;place-items:center;flex:none;outline:none}
+.namebtn{flex:1;min-width:0;align-self:stretch;display:flex;align-items:center;gap:10px;text-align:left;padding:8px 4px;outline:none}
+.qty{display:flex;align-items:center;flex:none;padding-right:4px}
+.qty button{width:40px;height:44px;display:grid;place-items:center;font-size:22px;font-weight:900;color:var(--muted)}
+.qty button span{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--bg);line-height:1}
+.qty b{min-width:18px;text-align:center;font-size:16px}
+.n{color:var(--muted);font-size:15px;flex:none}
+.note{display:block;font-size:13px;font-weight:600;color:var(--muted);text-decoration:none}
+.notefield{font-size:15px;padding:10px 14px;margin-bottom:8px}
+.addbar .stackf{max-width:496px;margin:0 auto}
+.by{width:20px;height:20px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:11px;font-weight:900;color:var(--muted);box-shadow:inset 0 0 0 1.5px var(--line);text-transform:uppercase}
+.row .name{flex:1;font-size:17px;min-width:0;overflow-wrap:anywhere}
+.tile{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none}
+.tile svg{width:30px;height:30px}
+.chk{width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 2.5px #d9d2c5;flex:none;display:grid;place-items:center;transition:background 160ms,box-shadow 160ms}
+.done .chk{background:var(--green);box-shadow:none}
+.chk svg{width:16px;height:16px;opacity:0;transform:scale(.6);transition:opacity 160ms,transform 200ms var(--ease-out)}
+.done .chk svg{opacity:1;transform:none}
+.done .name{color:var(--muted);text-decoration:line-through}
+.basket{display:flex;justify-content:space-between;align-items:center;margin:18px 18px 8px;color:var(--muted);font-size:15px}
+.basket button{color:var(--muted);font-weight:800;font-size:14px;min-height:44px;padding:0 0 0 16px;margin:-12px 0}
+.cheer{text-align:center;padding:24px}
+.addbar{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
+.addbar form{max-width:496px;margin:0 auto}
+.addbar .btn{padding:0 20px;font-size:26px;line-height:1}
+
+/* rutor (Vaul) */
+.overlay{position:fixed;inset:0;background:#2b2b3a55;z-index:40}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;background:var(--bg);border-radius:24px 24px 0 0;padding:10px 16px calc(20px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;outline:none;max-height:92dvh;overflow:auto}
+.grab{width:44px;height:5px;border-radius:9px;background:#d9d2c5;margin:0 auto 14px}
+.sheet-title{font-size:22px;font-weight:900;margin:0 0 14px}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+.cats{grid-template-columns:repeat(2,1fr)}
+.cat{font-size:15px;font-weight:800;padding:12px 8px;border-radius:14px;min-height:44px}
+.cat.on{background:#fff;box-shadow:inset 0 0 0 2.5px var(--brand)}
+.members{display:flex;flex-direction:column;gap:8px;margin:0 0 14px}
+.member{display:flex;align-items:center;gap:10px;font-size:15px}
+.member .av{margin:0;border:0}
+.row2{display:flex;gap:8px}
+.row2 .btn{flex:1}
+.confirm{position:fixed;inset:0;z-index:60;background:#2b2b3a66;display:grid;place-items:center;padding:24px}
+.confirm>div{background:#fff;border-radius:22px;padding:22px;max-width:320px;width:100%;text-align:center}
+.confirm p{font-size:18px;margin:0 0 16px}
+.link{color:var(--muted);font-weight:800;font-size:15px;padding:12px;min-height:44px}
+.toast-act{background:var(--brand)!important;color:#fff!important;border-radius:10px!important;font-weight:800!important}
+</style>
+<!-- Ändras importmap: byt cachenamnet matlistan-vN i sw.js och längst ned här, så att gamla moduler städas bort. -->
+<script type="importmap">
+{ "imports": {
+  "react": "https://esm.sh/react@18.3.1",
+  "react-dom/client": "https://esm.sh/react-dom@18.3.1/client?deps=react@18.3.1",
+  "htm": "https://esm.sh/htm@3.1.1",
+  "sonner": "https://esm.sh/sonner@1.7.4?deps=react@18.3.1,react-dom@18.3.1",
+  "vaul": "https://esm.sh/vaul@1.1.2?deps=react@18.3.1,react-dom@18.3.1",
+  "@supabase/supabase-js": "https://esm.sh/@supabase/supabase-js@2.45.4"
+} }
+</script>
+</head>
+<body>
+<div id="root"></div>
+<script type="module">
+import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { createRoot } from 'react-dom/client';
+import htm from 'htm';
+import { Toaster, toast } from 'sonner';
+import { Drawer } from 'vaul';
+import { createClient } from '@supabase/supabase-js';
+import { CATS, guessCategory, findDuplicate, sortByCategory, posBetween, applyQ, enqueue, qtyConflict } from './logic.js';
+
+const html = htm.bind(React.createElement);
+const sb = createClient('https://DITT-PROJEKT.supabase.co', 'DIN-PUBLIKA-NYCKEL',
+  { auth: { flowType: 'implicit', persistSession: true, autoRefreshToken: true } });
+const APP_URL = location.origin + location.pathname;
+const AUTH_KEY = 'sb-DITT-PROJEKT-auth-token';
+
+fetch('icons.svg').then((r) => r.text()).then((t) => document.body.insertAdjacentHTML('afterbegin', t));
+
+const Use = ({ id, cls }) => html`<svg class=${cls} aria-hidden="true"><use href=${'#' + id} /></svg>`;
+const Check = () => html`<svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const Back = () => html`<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const AV_COLORS = ['#ff8a5c', '#7aa8ff', '#58cc02', '#c69cff', '#ffb020', '#ff6b8a', '#2bb3a3'];
+const avColor = (s) => AV_COLORS[[...s].reduce((a, c) => a + c.charCodeAt(0), 0) % AV_COLORS.length];
+const Avatar = ({ email }) => html`<span class="av" style=${{ background: avColor(email) }}>${email[0]}</span>`;
+const offline = (e) => !navigator.onLine || /fetch|network|load failed|abort|timed? ?out/i.test(e?.message || '');
+const noNet = () => toast.error('Ingen anslutning just nu', { id: 'offline' });
+const buzz = (p) => { try { navigator.vibrate?.(p); } catch {} };
+const fail = (e) => { console.error(e?.message || e); offline(e) ? noNet() : toast.error('Något gick fel. Försök igen.'); };
+
+// Offline: ändringar av varor köas i localStorage och skickas i ordning när nätet är tillbaka.
+const readJSON = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+const writeJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const readQ = () => readJSON('queue') || [];
+// En förfrågan som hänger (svag täckning) avbryts efter 8 s, räknas som nätfel och köas. Har servern hunnit få den blir omsändningen ofarlig:
+// update och delete går att göra två gånger, och en insert som redan finns ger 23505, som flush hoppar över.
+const runOp = (op) => (op.t === 'insert' ? sb.from('items').insert(op.rows)
+  : op.t === 'delete' ? sb.from('items').delete().in('id', op.ids) : sb.from('items').update(op.p).eq('id', op.id)).abortSignal(AbortSignal.timeout(8000));
+// Skickar direkt om kön är tom. Vid nätfel köas ändringen och null returneras. Andra fel returneras till anroparen.
+// shortcut: två ändringar som skickas samtidigt precis när nätet går kan hamna i fel ordning i kön; räcker för en handlingslista.
+async function send(op) {
+  if (readQ().length) { writeJSON('queue', enqueue(readQ(), op)); flush(); return null; }
+  const { error } = await runOp(op);
+  if (error && offline(error)) { writeJSON('queue', enqueue(readQ(), op)); noNet(); return null; }
+  return error;
+}
+let flushing = null;
+const flush = () => flushing ||= (async () => {
+  await 0; // så att finally nedan körs efter att flushing har satts
+  try {
+    for (let q = readQ(); q.length; q = readQ()) {
+      const op = q[0];
+      // Ändrade någon annan samma antal medan vi var offline? Då frågar vi i stället för att skriva över.
+      if (op.base != null) {
+        const { data, error } = await sb.from('items').select('qty,updated_by').eq('id', op.id).maybeSingle().abortSignal(AbortSignal.timeout(8000));
+        if (error && offline(error)) return;
+        if (data && qtyConflict(data.qty, op.base, op.p.qty)) {
+          writeJSON('queue', readQ().slice(1));
+          dispatchEvent(new CustomEvent('qty-conflict', { detail: { id: op.id, name: op.name, theirs: data.qty, mine: op.p.qty, who: data.updated_by } }));
+          continue;
+        }
+      }
+      const { error } = await runOp(op);
+      if (error && offline(error)) return;
+      writeJSON('queue', readQ().slice(1)); // nya ändringar läggs bara till sist, så den första är den vi skickade
+      // 23505: varan finns redan (någon annan skrev samma vara). Olika antal: fråga. Annars visar load() den.
+      if (error?.code === '23505' && op.t === 'insert' && op.rows.length === 1) {
+        const r = op.rows[0];
+        // shortcut: ilike tolkar % och _ i varunamnet som jokertecken; ovanligt i en matlista.
+        const { data } = await sb.from('items').select('id,qty,updated_by,added_by').eq('list_id', r.list_id).ilike('name', r.name).maybeSingle();
+        if (data && data.qty !== (r.qty || 1)) dispatchEvent(new CustomEvent('qty-conflict', { detail: { id: data.id, name: r.name, theirs: data.qty, mine: r.qty || 1, who: data.updated_by || data.added_by } }));
+      } else if (error) fail(error);
+    }
+  } finally { flushing = null; }
+})();
+// Utloggning rensar det sparade, så att nästa person på samma telefon inte ser listan. Kön skickas först (se Lists).
+// supabase-js frågar servern även med scope 'local' och behåller sessionen om den inte svarar. Då glömmer vi den själva.
+const signOut = async () => {
+  const { error } = await sb.auth.signOut({ scope: 'local' });
+  try {
+    if (error) localStorage.removeItem(AUTH_KEY);
+    Object.keys(localStorage).filter((k) => k.startsWith('cache:') || ['queue', 'lastList', 'hadList'].includes(k)).forEach((k) => localStorage.removeItem(k));
+  } catch {}
+  if (error) location.reload(); // inget SIGNED_OUT kommer, så sidan startar om utan session (fungerar utan nät via service workern)
+};
+// Ägaren raderar listan för alla, en inbjuden lämnar den. Används av Mina listor och av Handla tillsammans.
+const leaveList = async (lid, owner, me) => {
+  const { error } = owner ? await sb.from('lists').delete().eq('id', lid)
+    : await sb.from('members').delete().eq('list_id', lid).eq('email', me);
+  if (!error) try { localStorage.removeItem('cache:' + lid); } catch {}
+  return error;
+};
+const Loader = () => html`<div class="screen"><div class="center"><${Use} id="logo" cls="loader" /></div></div>`;
+const Cheer = ({ text }) => html`<div class="cheer"><${Use} id="logo" cls="logo small" /><h1 style=${{ fontSize: 24 }}>${text}</h1></div>`;
+const Confirm = ({ text, ok, onOk, onCancel, cancel = 'Avbryt', cls = 'red' }) => html`<div class="confirm" onClick=${onCancel}><div onClick=${(e) => e.stopPropagation()}>
+  <p>${text}</p>
+  <div class="row2"><button class="btn white press" onClick=${onCancel}>${cancel}</button>
+  <button class=${'btn press ' + cls} onClick=${onOk}>${ok}</button></div></div></div>`;
+// Frågan när två har ändrat antalet på samma vara utan nät. Den som får nät sist får välja.
+function Conflicts({ me }) {
+  const [list, setList] = useState([]);
+  useEffect(() => { const f = (e) => setList((l) => [...l, e.detail]); addEventListener('qty-conflict', f); return () => removeEventListener('qty-conflict', f); }, []);
+  const c = list[0];
+  if (!c) return null;
+  const next = () => setList((l) => l.slice(1));
+  const who = c.who && c.who !== me ? c.who.split('@')[0].replace(/^./, (x) => x.toUpperCase()) : 'Någon annan';
+  const mine = () => { next(); send({ t: 'update', id: c.id, p: { qty: c.mine } }).then((e) => e && fail(e)); };
+  return html`<${Confirm} text=${`${who} ändrade ${c.name} till ${c.theirs} st. Du ändrade till ${c.mine} st.`}
+    cancel=${`Behåll ${c.theirs}`} ok=${`Ändra till ${c.mine}`} cls="green" onCancel=${next} onOk=${mine} />`;
+}
+
+function App() {
+  const [session, setSession] = useState(undefined);
+  const [invited] = useState(() => new URLSearchParams(location.search).get('list'));
+  const [listId, setListId] = useState(() => invited || localStorage.getItem('lastList'));
+  useEffect(() => {
+    // Utan nät kan en gammal token inte förnyas. Då används den sparade sessionen så att listan ändå visas.
+    sb.auth.getSession().then(({ data, error }) => setSession(data.session || (error && offline(error) ? readJSON(AUTH_KEY) : null)));
+    const { data } = sb.auth.onAuthStateChange((_e, s) => setSession(s));
+    if (location.search) history.replaceState(null, '', location.pathname);
+    return () => data.subscription.unsubscribe();
+  }, []);
+  // Även en lista som öppnats via inbjudningslänken sparas, så att nästa start (också utan nät) går direkt dit.
+  // hadList: har man någon gång haft en lista skapas ingen ny automatiskt (t.ex. efter Radera/Lämna).
+  useEffect(() => { try { listId ? (localStorage.setItem('lastList', listId), localStorage.setItem('hadList', '1')) : localStorage.removeItem('lastList'); } catch {} }, [listId]);
+  // En öppen lista får ett steg i historiken, så att Androids bakåtgest går till Mina listor i stället för att stänga appen.
+  useEffect(() => { if (listId && !history.state?.l) history.pushState({ l: 1 }, ''); }, [listId]);
+  useEffect(() => { const p = () => setListId(null); addEventListener('popstate', p); return () => removeEventListener('popstate', p); }, []);
+  const back = () => (history.state?.l ? history.back() : setListId(null));
+
+  if (session === undefined) return html`<${Loader} />`;
+  if (!session) return html`<${Welcome} />`;
+  const me = session.user.email.toLowerCase();
+  return html`<${React.Fragment}>
+    ${listId ? html`<${ListView} key=${listId} id=${listId} me=${me} uid=${session.user.id} invited=${listId === invited} onBack=${back} />` : html`<${Lists} me=${me} uid=${session.user.id} onOpen=${setListId} />`}
+    <${Conflicts} me=${me} /></${React.Fragment}>`;
+}
+
+function Welcome() {
+  const [email, setEmail] = useState('');
+  const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const send = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    const { error } = await sb.auth.signInWithOtp({ email: email.trim(), options: { emailRedirectTo: APP_URL } });
+    setBusy(false);
+    error ? toast.error(error.status === 429 ? 'Vänta en minut och försök igen.' : 'Kunde inte skicka. Kolla mejladressen.') : setSent(true);
+  };
+  return html`<div class="screen"><div class="center">
+    <${Use} id="logo" cls="logo" />
+    <h1>Handla tillsammans</h1>
+    ${sent
+      ? html`<p class="soft">Kolla mejlen</p><b style=${{ overflowWrap: 'anywhere' }}>${email.trim()}</b>
+        <p class="soft" style=${{ fontSize: 14 }}>Syns den inte? Kolla skräpposten.</p>
+        <button class="link" onClick=${() => setSent(false)}>Annan mejl</button>`
+      : html`<p class="soft" style=${{ opacity: email ? 0 : 1, transition: 'opacity 200ms var(--ease-out)' }}>En lista. Ni båda skriver.</p>
+        <form class="stack" onSubmit=${send} style=${{ marginTop: 12 }}>
+          <input class="field" type="email" required autocomplete="email" aria-label="Din mejl" placeholder="Din mejl" value=${email} onInput=${(e) => setEmail(e.target.value)} />
+          <button class="btn press" disabled=${busy}>Skicka länk</button>
+        </form>`}
+  </div></div>`;
+}
+
+function Lists({ me, uid, onOpen }) {
+  // Senaste listorna sparas lokalt, så att sidan syns direkt och utan nät.
+  const [lists, setLists] = useState(() => readJSON('cache:lists'));
+  const [name, setName] = useState('');
+  const [adding, setAdding] = useState(false);
+  const [unsaved, setUnsaved] = useState(false);
+  // Allra första gången finns ingen lista: skapa "Matlista" och öppna den. Efter radera/lämna skapas ingen ny.
+  const load = () => sb.from('lists').select('id,name,created_by,created_at,items(done),members(email)').order('created_at').then(({ data, error }) => {
+    if (error) { fail(error); return setLists((cur) => cur || []); }
+    if (!data.length && !localStorage.getItem('hadList')) return create();
+    setLists(data); writeJSON('cache:lists', data);
+  });
+  useEffect(() => { load(); window.addEventListener('online', load); return () => window.removeEventListener('online', load); }, []);
+  // Spärr mot dubbeltryck och mot att load() (start + online) skapar två listor. Lyckas det byter vi skärm, så spärren släpps bara vid fel.
+  const busy = useRef(false);
+  const create = async (e) => {
+    e?.preventDefault();
+    if (busy.current) return;
+    busy.current = true;
+    const n = name.trim() || 'Matlista';
+    const { data, error } = await sb.from('lists').insert({ name: n }).select('id').single();
+    if (error) { busy.current = false; return fail(error); }
+    onOpen(data.id);
+  };
+  // Håll inne en lista i 0,5 s för att radera (ägare) eller lämna den. Klicket efter ett långt tryck öppnar inte listan.
+  const [del, setDel] = useState(null);
+  const held = useRef(null);
+  const hold = (l) => ({
+    onPointerDown: () => { held.current = setTimeout(() => { held.current = 'held'; buzz(12); setDel(l); }, 500); },
+    onPointerUp: () => held.current !== 'held' && clearTimeout(held.current),
+    onPointerCancel: () => clearTimeout(held.current),
+    onContextMenu: (e) => e.preventDefault(),
+    onClick: () => (held.current === 'held' ? (held.current = null) : onOpen(l.id)),
+  });
+  useEffect(() => {
+    if (!lists?.length) return;
+    try { if (localStorage.getItem('listTip')) return; localStorage.setItem('listTip', '1'); } catch { return; }
+    toast('Håll inne en lista för att radera den');
+  }, [!!lists?.length]);
+  const removeList = async () => {
+    const l = del; setDel(null);
+    const error = await leaveList(l.id, l.created_by === uid, me);
+    if (error) return fail(error);
+    setLists((cur) => { const n = cur.filter((x) => x.id !== l.id); writeJSON('cache:lists', n); return n; });
+  };
+  // Köade ändringar skickas före utloggning. Går de inte att skicka får man välja.
+  const logout = async () => { await flush(); readQ().length ? setUnsaved(true) : signOut(); };
+  if (!lists) return html`<${Loader} />`;
+  const bgs = Object.values(CATS);
+  const form = html`<form class="newlist" onSubmit=${create}>
+    <input class="field" autoFocus aria-label="Listans namn" placeholder="Namn, t.ex. Veckohandling" maxlength="60" value=${name} onInput=${(e) => setName(e.target.value)} />
+    <button class="btn green press">Skapa</button></form>`;
+  return html`<div class="screen">
+    <div class="top"><h1>Mina listor</h1><button class="link" onClick=${logout}>Logga ut</button></div>
+    <div class="lists">
+      ${!lists.length && html`<${Cheer} text="Vad ska ni handla?" />`}
+      ${lists.map((l, i) => {
+        const left = l.items.filter((x) => !x.done).length;
+        return html`<button key=${l.id} class="lcard press" ...${hold(l)}>
+        <span class="tile" aria-hidden="true" style=${{ background: bgs[i % bgs.length].bg, color: 'var(--ink)', fontSize: 20, fontWeight: 900 }}>${l.name?.[0]?.toUpperCase()}</span>
+        <b>${l.name}</b>${left ? html`<span>${left} kvar</span>` : l.items.length > 0 && html`<span style=${{ color: '#367d00', fontWeight: 800 }}>Klart</span>`}
+        ${l.members.length > 1 && html`<span class="avs">${l.members.map((m) => html`<${Avatar} key=${m.email} email=${m.email} />`)}</span>`}</button>`;
+      })}
+      ${adding ? form : html`<button class="lcard press" style=${{ justifyContent: 'center', color: '#367d00', fontWeight: 800 }} onClick=${() => setAdding(true)}>+ Ny lista</button>`}
+    </div>
+    ${del && html`<${Confirm} text=${del.created_by === uid ? `Radera ${del.name} för alla?` : `Lämna ${del.name}?`} ok=${del.created_by === uid ? 'Radera' : 'Lämna'} onOk=${removeList} onCancel=${() => setDel(null)} />`}
+    ${unsaved && html`<${Confirm} text="Några ändringar är inte sparade än. De försvinner om du loggar ut." ok="Logga ut" onOk=${signOut} onCancel=${() => setUnsaved(false)} />`}
+  </div>`;
+}
+
+let greeted = false; // toasten för den inbjudna visas bara en gång per sidladdning
+
+function ListView({ id, me, uid, invited, onBack }) {
+  // Senaste läget sparas lokalt, så att listan syns direkt vid start, även utan nät.
+  const [cache] = useState(() => readJSON('cache:' + id));
+  const [list, setList] = useState(cache?.list || null);
+  const [items, setItems] = useState(() => applyQ(cache?.items || [], id, readQ()));
+  const [members, setMembers] = useState(cache?.members || []);
+  const [edit, setEdit] = useState(null);
+  const [share, setShare] = useState(false);
+  const [flash, setFlash] = useState(null);
+  const [fresh, setFresh] = useState(null);
+  const [leaving, setLeaving] = useState(() => new Set());
+  const [title, setTitle] = useState(list?.name || '');
+  const timers = useRef({});
+  const itemsRef = useRef(items); itemsRef.current = items;
+  useEffect(() => { list && writeJSON('cache:' + id, { list, items, members }); }, [list, items, members]);
+  // Byter någon annan namn medan man skriver i rubriken skrivs ens egen text inte över. Har man inte ändrat något visas det nya namnet.
+  const titleEl = useRef(null), shownName = useRef(list?.name);
+  useEffect(() => {
+    if (!list) return;
+    const prev = shownName.current, typing = document.activeElement === titleEl.current; // läses nu: setTitle kör sin funktion senare
+    shownName.current = list.name;
+    setTitle((t) => (typing && t !== prev ? t : list.name));
+  }, [list?.name]);
+
+  // Kapplöpning: ett svar från load() får inte skriva över ändringar gjorda medan det hämtades.
+  // ver ökar när en egen ändring startar och när den är klar; inflight räknar ändringar som inte har svarat.
+  // Är svaret inaktuellt behålls våra varor, och load() körs igen när sista ändringen har svarat.
+  const ver = useRef(0), inflight = useRef(0), seq = useRef(0), stale = useRef(false);
+  const write = (op) => {
+    ver.current++; inflight.current++;
+    return send(op).finally(() => { ver.current++; if (!--inflight.current && stale.current) { stale.current = false; load(); } });
+  };
+  const load = async () => {
+    const n = ++seq.current, v = ver.current;
+    await flush();
+    const [l, it, m] = await Promise.all([
+      sb.from('lists').select('id,name,created_by').eq('id', id).maybeSingle(),
+      sb.from('items').select('*').eq('list_id', id).order('pos'),
+      sb.from('members').select('email').eq('list_id', id).order('added_at'),
+    ]);
+    // Vid nätfel stannar vi kvar och visar det vi har. Bara en lista som verkligen saknas skickar en tillbaka.
+    const err = l.error || it.error || m.error;
+    if (err) return fail(err);
+    if (!l.data) { toast('Listan finns inte längre.'); return onBack(); }
+    if (n !== seq.current) return; // en nyare load() är på väg
+    const ms = (m.data || []).map((x) => x.email);
+    setList(l.data); setMembers(ms);
+    if (v === ver.current && !inflight.current) setItems(applyQ(it.data || [], id, readQ()));
+    else if (inflight.current) stale.current = true;
+    else load();
+    if (invited && !greeted && ms.includes(me)) { greeted = true; toast('Du är med i ' + l.data.name); }
+  };
+  useEffect(() => {
+    load();
+    const upsert = ({ new: n }) => setItems((cur) => cur.some((x) => x.id === n.id) ? cur.map((x) => (x.id === n.id ? n : x)) : [...cur, n]);
+    const ch = sb.channel('list-' + id)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'items', filter: 'list_id=eq.' + id }, upsert)
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'items', filter: 'list_id=eq.' + id }, upsert)
+      // Supabase kan inte filtrera DELETE, så vi får alla raderingar och tar bort det id som finns hos oss.
+      .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'items' }, ({ old }) => setItems((cur) => cur.filter((x) => x.id !== old.id)))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'members', filter: 'list_id=eq.' + id }, () => load())
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'lists', filter: 'id=eq.' + id }, ({ new: n }) => setList(n))
+      .subscribe();
+    const onFocus = () => document.visibilityState === 'visible' && load();
+    document.addEventListener('visibilitychange', onFocus);
+    window.addEventListener('online', load);
+    return () => { sb.removeChannel(ch); document.removeEventListener('visibilitychange', onFocus); window.removeEventListener('online', load); };
+  }, [id]);
+
+  const open = useMemo(() => items.filter((x) => !x.done).sort((a, b) => a.pos - b.pos), [items]);
+  const done = useMemo(() => items.filter((x) => x.done).sort((a, b) => a.pos - b.pos), [items]);
+  const unsorted = useMemo(() => sortByCategory(open).some((x, i) => x !== open[i]), [open]);
+  // Varor som just bockats av visas med bock en stund innan de flyttar till korgen.
+  const shown = useMemo(() => open.map((x) => (leaving.has(x.id) ? { ...x, done: true } : x)), [open, leaving]);
+  // Ny vara hamnar efter alla, även avbockade, så att den inte delar plats med en vara i korgen.
+  const nextPos = () => Math.max(0, ...itemsRef.current.map((x) => x.pos)) + 1;
+  useEffect(() => {
+    if (open.length < 3) return;
+    try { if (localStorage.getItem('dragTip')) return; localStorage.setItem('dragTip', '1'); } catch { return; }
+    toast('Håll inne en vara för att flytta den');
+  }, [open.length >= 3]);
+  const patch = (iid, p) => setItems((cur) => cur.map((x) => (x.id === iid ? { ...x, ...p } : x)));
+  const save = (iid, p, extra) => { patch(iid, p); write({ t: 'update', id: iid, p, ...extra }).then((error) => error && (fail(error), load())); };
+  const unleave = (iid) => setLeaving((s) => { const n = new Set(s); n.delete(iid); return n; });
+  // Tryck igen inom 350 ms ångrar avbockningen utan att något sparas.
+  const check = (it) => {
+    const t = timers.current;
+    if (t[it.id]) { clearTimeout(t[it.id]); delete t[it.id]; return unleave(it.id); }
+    buzz(10);
+    setLeaving((s) => new Set(s).add(it.id));
+    t[it.id] = setTimeout(() => {
+      delete t[it.id]; unleave(it.id); save(it.id, { done: true });
+      if (!itemsRef.current.some((x) => !x.done && x.id !== it.id)) buzz([12, 60, 12]); // sista varan: "Allt i korgen!"
+    }, 350);
+  };
+  // Ta bort en vara, med Ångra. Används av − på en vara med antal 1 och av "Ta bort" i Ändra vara.
+  const remove = (it) => {
+    setItems((cur) => cur.filter((x) => x.id !== it.id));
+    write({ t: 'delete', ids: [it.id] }).then((error) => error && (fail(error), load()));
+    toast(it.name + ' borttagen', { duration: 5000, action: { label: 'Ångra', onClick: () => {
+      if (findDuplicate(itemsRef.current, it.name)) return;
+      setItems((cur) => [...cur, it]);
+      write({ t: 'insert', rows: [it] }).then((error) => error && error.code !== '23505' && (fail(error), load()));
+    } } });
+  };
+  const changeQty = (it, d) => {
+    const q = (it.qty || 1) + d;
+    if (q < 1) return remove(it);
+    if (q <= 99) save(it.id, { qty: q }, { base: it.qty || 1, name: it.name }); // base och name behövs om det krockar offline
+  };
+  const by = (it) => (members.length > 1 && it.added_by && it.added_by !== me ? it.added_by : null);
+  const rename = () => {
+    const n = title.trim();
+    if (!n || n === list.name) return setTitle(list.name);
+    const old = list; setList({ ...list, name: n });
+    sb.from('lists').update({ name: n }).eq('id', id).then(({ error }) => error && (fail(error), setList(old)));
+  };
+
+  const showDup = (it) => {
+    toast('Denna vara finns redan i listan');
+    setFlash(it.id); setTimeout(() => setFlash(null), 1000);
+    document.getElementById('row-' + it.id)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  };
+  const add = async (raw, rawNote = '') => {
+    const name = raw.trim().replace(/\s+/g, ' ');
+    if (!name) return;
+    const dup = findDuplicate(itemsRef.current, name);
+    if (dup && !dup.done) return showDup(dup);
+    if (dup) { save(dup.id, { done: false }); return toast('Tillbaka på listan'); }
+    const it = { id: crypto.randomUUID(), list_id: id, name: name[0].toUpperCase() + name.slice(1), category: guessCategory(name), pos: nextPos(), done: false, qty: 1, note: rawNote.trim() || null, added_by: me };
+    setItems((cur) => [...cur, it]);
+    setFresh(it.id); setTimeout(() => setFresh((f) => (f === it.id ? null : f)), 300);
+    requestAnimationFrame(() => document.getElementById('row-' + it.id)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+    const error = await write({ t: 'insert', rows: [it] });
+    if (error) {
+      setItems((cur) => cur.filter((x) => x.id !== it.id));
+      if (error.code === '23505') { await load(); const d = findDuplicate(itemsRef.current, name); d && showDup(d); }
+      else { fail(error); return false; }
+    }
+  };
+  const move = (iid, toIndex) => {
+    const rest = open.filter((x) => x.id !== iid);
+    save(iid, { pos: posBetween(rest[toIndex - 1]?.pos, rest[toIndex]?.pos) });
+  };
+  const sortCats = () => {
+    const before = open.map((x) => ({ id: x.id, pos: x.pos }));
+    // Byter bara plats på de pos som redan finns, så att avbockade varor behåller sina platser.
+    const ps = open.map((x) => x.pos);
+    sortByCategory(open).forEach((x, i) => x.pos !== ps[i] && save(x.id, { pos: ps[i] }));
+    toast('Sorterat efter kategori', { duration: 5000, action: { label: 'Ångra', onClick: () => before.forEach((b) => save(b.id, { pos: b.pos })) } });
+  };
+  const clearBasket = async () => {
+    const gone = done;
+    setItems((cur) => cur.filter((x) => !x.done));
+    const error = await write({ t: 'delete', ids: gone.map((x) => x.id) });
+    if (error) { fail(error); return load(); }
+    toast('Korgen tömd', { duration: 5000, action: { label: 'Ångra', onClick: async () => {
+      // Det som redan står på listan igen (någon har lagt till det, eller Ångra trycktes två gånger) hoppas över.
+      // En vara i taget, så att en dubblett hos servern (23505) bara stoppar just den varan.
+      const back = gone.filter((g) => !findDuplicate(itemsRef.current, g.name));
+      setItems((cur) => [...cur, ...back]);
+      const errs = await Promise.all(back.map((r) => write({ t: 'insert', rows: [r] })));
+      const e = errs.find((x) => x && x.code !== '23505');
+      if (e) fail(e);
+      if (errs.some(Boolean)) load();
+    } } });
+  };
+
+  if (!list) return html`<${Loader} />`;
+  return html`<div class="screen">
+    <div class="top">
+      <button class="iconbtn press" aria-label="Tillbaka" onClick=${onBack}><${Back} /></button>
+      <input class="title" ref=${titleEl} aria-label="Listans namn" maxlength="60" enterkeyhint="done" value=${title}
+        onInput=${(e) => setTitle(e.target.value)} onBlur=${rename} onKeyDown=${(e) => e.key === 'Enter' && e.currentTarget.blur()} />
+      <button class="avs press" aria-label="Handla tillsammans" onClick=${() => setShare(true)}>
+        ${members.length > 1 ? html`${members.slice(0, 3).map((m) => html`<${Avatar} key=${m} email=${m} />`)}<span class="av add">+</span>` : html`<span class="av add solo">+</span>`}
+      </button>
+    </div>
+    <div class="list">
+      ${open.length >= 4 && unsorted && html`<button class="sortpill press" onClick=${sortCats}>Sortera efter kategori</button>`}
+      ${!items.length && html`<${Cheer} text="Vad ska ni handla?" />`}
+      <${DragList} items=${shown} flash=${flash} fresh=${fresh} by=${by} onMove=${move} onToggle=${check} onEdit=${setEdit} onQty=${changeQty} />
+      ${!open.length && done.length > 0 && html`<${Cheer} text="Allt i korgen!" />`}
+      ${done.length > 0 && html`
+        <div class="basket"><span>I korgen · ${done.length}</span><button class="press" onClick=${clearBasket}>Töm korgen</button></div>
+        ${done.map((it) => html`<${Row} key=${it.id} it=${it} by=${by(it)} onToggle=${() => save(it.id, { done: false })} onEdit=${setEdit} />`)}`}
+    </div>
+    <${AddBar} onAdd=${add} focus=${!items.length} />
+    <${EditSheet} it=${edit} onClose=${() => setEdit(null)} onSave=${(p) => {
+      const dup = p.name && findDuplicate(items.filter((x) => x.id !== edit.id), p.name);
+      if (dup) return toast('Denna vara finns redan i listan');
+      save(edit.id, p); setEdit(null);
+    }} onDelete=${() => { const it = edit; setEdit(null); remove(it); }} />
+    <${ShareSheet} open=${share} onClose=${() => setShare(false)} list=${list} members=${members} me=${me} owner=${list.created_by === uid} reload=${load} onDeleted=${onBack} />
+  </div>`;
+}
+
+// Raden: cirkeln bockar av, namnet öppnar "Ändra vara" (namn, beskrivning, kategori), −/+ ändrar antal. Håll inne för att flytta.
+function Row({ it, by, onToggle, onEdit, onQty, flash, fresh, style, cls = '', handlers = {} }) {
+  const q = it.qty || 1;
+  return html`<div id=${'row-' + it.id} class=${'row ' + cls + (it.done ? ' done' : '') + (flash ? ' flash' : '') + (fresh ? ' fresh' : '')} style=${style}
+      onContextMenu=${(e) => e.preventDefault()} ...${handlers}>
+    <div class="hit">
+      <button class="chkbtn" role="checkbox" aria-checked=${!!it.done} aria-label=${it.name + (q > 1 ? `, ${q} st` : '')} onClick=${onToggle}>
+        <span class="chk" aria-hidden="true"><${Check} /></span></button>
+      <button class="namebtn" aria-label=${'Ändra ' + it.name + (it.note ? `, ${it.note}` : '')} onClick=${() => onEdit(it)}>
+        <span class="name">${it.name}${it.note && html`<small class="note">${it.note}</small>`}</span>
+        ${it.done && q > 1 && html`<span class="n">${q} st</span>`}
+        ${by && html`<span class="by" aria-hidden="true">${by[0]}</span>`}
+      </button>
+    </div>
+    ${onQty && !it.done && html`<div class="qty" onPointerDown=${(e) => e.stopPropagation()}>
+      <button class="press" aria-label=${(q > 1 ? 'En mindre ' : 'Ta bort ') + it.name} onClick=${() => onQty(it, -1)}><span>−</span></button>
+      <b aria-hidden="true">${q}</b>
+      <button class="press" aria-label=${'En till ' + it.name} disabled=${q >= 99} onClick=${() => onQty(it, 1)}><span>+</span></button>
+    </div>`}
+  </div>`;
+}
+
+// Håll inne en rad i 0,3 s och dra. Bara den flyttade raden sparas (ny pos mellan grannarna).
+function DragList({ items, flash, fresh, by, onMove, onToggle, onEdit, onQty }) {
+  const [drag, setDrag] = useState(null);
+  const st = useRef(null);
+  useEffect(() => {
+    const block = (e) => st.current?.active && e.preventDefault();
+    document.addEventListener('touchmove', block, { passive: false });
+    return () => document.removeEventListener('touchmove', block);
+  }, []);
+  const down = (e, it, index) => {
+    const el = e.currentTarget;
+    const s = { it, index, over: index, y0: e.clientY, x0: e.clientX, cy: e.clientY, sy0: scrollY, h: el.offsetHeight + 8, active: false, moved: false, pid: e.pointerId };
+    s.timer = setTimeout(() => {
+      s.active = true;
+      try { el.setPointerCapture(s.pid); } catch {}
+      buzz(12);
+      setDrag({ id: it.id, index, dy: 0, over: index, h: s.h });
+      s.raf = requestAnimationFrame(tick);
+    }, 300);
+    st.current = s;
+  };
+  // dy räknar med hur långt sidan har scrollat sedan draget började.
+  const update = (s) => {
+    const dy = s.cy - s.y0 + scrollY - s.sy0;
+    if (Math.abs(dy) > 8) s.moved = true;
+    s.over = Math.max(0, Math.min(items.length - 1, s.index + Math.round(dy / s.h)));
+    setDrag((d) => d && { ...d, dy, over: s.over });
+  };
+  // Scrolla själv när raden hålls nära överkanten eller fältet nederst.
+  const tick = () => {
+    const s = st.current;
+    if (!s?.active) return;
+    const bottom = (document.querySelector('.addbar')?.getBoundingClientRect().top ?? innerHeight) - 80;
+    const v = s.cy < 80 ? -8 : s.cy > bottom ? 8 : 0;
+    if (v) { const y = scrollY; scrollBy(0, v); if (scrollY !== y) update(s); }
+    s.raf = requestAnimationFrame(tick);
+  };
+  const moveEv = (e) => {
+    const s = st.current;
+    if (!s) return;
+    if (!s.active) {
+      if (Math.abs(e.clientY - s.y0) > 8 || Math.abs(e.clientX - s.x0) > 8) { clearTimeout(s.timer); st.current = null; }
+      return;
+    }
+    s.cy = e.clientY;
+    update(s);
+  };
+  const up = (e) => {
+    const s = st.current;
+    st.current = null;
+    if (!s) return;
+    clearTimeout(s.timer);
+    if (!s.active) return;
+    cancelAnimationFrame(s.raf);
+    const { it, index, over } = s;
+    // Ett långt tryck utan rörelse öppnar "Ändra vara".
+    if (over === index && !s.moved && e.type === 'pointerup') { setDrag(null); onEdit(it); }
+    else {
+      // Raden glider till sin nya plats. Sedan byts ordningen i samma ritning som transformerna tas bort, så inget hoppar.
+      setDrag((d) => d && { ...d, dy: (over - index) * d.h, settle: true });
+      setTimeout(() => { setDrag(null); if (over !== index) onMove(it.id, over); }, 200);
+    }
+    // Klicket efter släpp ska inte bocka av raden en gång till.
+    const stop = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
+    window.addEventListener('click', stop, { capture: true, once: true });
+    setTimeout(() => window.removeEventListener('click', stop, { capture: true }), 50);
+  };
+  return items.map((it, i) => {
+    let style, cls = drag ? 'shift' : '';
+    if (drag) {
+      if (it.id === drag.id) { style = { transform: `translateY(${drag.dy}px)` + (drag.settle ? '' : ' scale(1.03)') }; cls = drag.settle ? 'lift settle' : 'lift'; }
+      else if (drag.index < drag.over && i > drag.index && i <= drag.over) style = { transform: `translateY(${-drag.h}px)` };
+      else if (drag.index > drag.over && i < drag.index && i >= drag.over) style = { transform: `translateY(${drag.h}px)` };
+    }
+    return html`<${Row} key=${it.id} it=${it} by=${by(it)} flash=${flash === it.id} fresh=${fresh === it.id} style=${style} cls=${cls}
+      onToggle=${() => onToggle(it)} onEdit=${onEdit} onQty=${onQty}
+      handlers=${{ onPointerDown: (e) => down(e, it, i), onPointerMove: moveEv, onPointerUp: up, onPointerCancel: up }} />`;
+  });
+}
+
+// Beskrivningen (märke, sort) är valfri och syns bara medan man skriver en vara.
+function AddBar({ onAdd, focus }) {
+  const [v, setV] = useState('');
+  const [n, setN] = useState('');
+  const submit = async (e) => {
+    e.preventDefault();
+    const t = v, tn = n; setV(''); setN('');
+    if (await onAdd(t, tn) === false) { setV((cur) => cur || t); setN((cur) => cur || tn); }
+  };
+  return html`<div class="addbar"><form class="stackf" onSubmit=${submit}>
+    ${v && html`<input class="field notefield" aria-label="Beskrivning" placeholder="Beskrivning (valfritt), t.ex. märke" maxlength="120" enterkeyhint="done" value=${n} onInput=${(e) => setN(e.target.value)} />`}
+    <div style=${{ display: 'flex', gap: 8 }}>
+      <input class="field" autoFocus=${focus} aria-label="Lägg till vara" placeholder="Lägg till vara…" maxlength="80" enterkeyhint="done" value=${v} onInput=${(e) => setV(e.target.value)} />
+      <button class="btn green press" aria-label="Lägg till">+</button>
+    </div>
+  </form></div>`;
+}
+
+function Sheet({ open, onClose, title, children }) {
+  return html`<${Drawer.Root} open=${open} onOpenChange=${(o) => !o && onClose()}>
+    <${Drawer.Portal}>
+      <${Drawer.Overlay} className="overlay" />
+      <${Drawer.Content} className="sheet" aria-describedby=${undefined}>
+        <div class="grab"></div>
+        <${Drawer.Title} className="sheet-title">${title}</${Drawer.Title}>
+        ${children}
+      </${Drawer.Content}>
+    </${Drawer.Portal}>
+  </${Drawer.Root}>`;
+}
+
+function EditSheet({ it, onClose, onSave, onDelete }) {
+  const [name, setName] = useState('');
+  const [cat, setCat] = useState('ovrigt');
+  const [note, setNote] = useState('');
+  const last = useRef(it);
+  if (it) last.current = it;
+  useEffect(() => { if (it) { setName(it.name); setCat(it.category); setNote(it.note || ''); } }, [it?.id]);
+  const cur = last.current;
+  return html`<${Sheet} open=${!!it} onClose=${onClose} title="Ändra vara">
+    ${cur && html`
+      <input class="field" aria-label="Varans namn" value=${name} maxlength="80" onInput=${(e) => setName(e.target.value)} />
+      <input class="field notefield" style=${{ marginTop: 8 }} aria-label="Beskrivning" placeholder="Beskrivning (valfritt), t.ex. märke" maxlength="120" value=${note} onInput=${(e) => setNote(e.target.value)} />
+      <div class="cats">${Object.entries(CATS).map(([k, c]) => html`<button key=${k} class=${'cat press' + (cat === k ? ' on' : '')} aria-pressed=${cat === k} style=${{ background: c.bg }} onClick=${() => setCat(k)}>${c.name}</button>`)}</div>
+      <div class="row2">
+        <button class="btn red press" onClick=${onDelete}>Ta bort</button>
+        <button class="btn white press" onClick=${() => onSave({ name: name.trim() || cur.name, category: cat, note: note.trim() || null })}>Spara</button>
+      </div>`}
+  </${Sheet}>`;
+}
+
+function ShareSheet({ open, onClose, list, members, me, owner, reload, onDeleted }) {
+  const [email, setEmail] = useState('');
+  const [confirm, setConfirm] = useState(false);
+  // Knappen är avstängd medan inbjudan skickas. Det räcker mot dubbeltryck, och Enter skickar inte när knappen är avstängd.
+  const [sending, setSending] = useState(false);
+  const invite = async (e) => {
+    e.preventDefault();
+    const em = email.trim().toLowerCase();
+    if (members.includes(em)) return toast('Hen är redan med i listan');
+    setSending(true);
+    try {
+      const { error } = await sb.from('members').insert({ list_id: list.id, email: em });
+      if (error?.code === '23505') { setEmail(''); reload(); return toast('Hen är redan med i listan'); }
+      if (error) return fail(error);
+      const r = await sb.auth.signInWithOtp({ email: em, options: { emailRedirectTo: APP_URL + '?list=' + list.id } });
+      setEmail(''); reload();
+      r.error ? toast('Tillagd! Mejlet kunde inte skickas just nu, be hen logga in med sin mejl.') : toast('Inbjudan skickad');
+    } finally { setSending(false); }
+  };
+  const leave = async () => {
+    const error = await leaveList(list.id, owner, me);
+    if (error) return fail(error);
+    setConfirm(false); onClose(); onDeleted();
+  };
+  return html`<${Sheet} open=${open} onClose=${onClose} title="Handla tillsammans">
+    <div class="members">${members.map((m) => html`<div class="member" key=${m}><${Avatar} email=${m} />${m === me ? 'Du' : m}</div>`)}</div>
+    <form class="row2" onSubmit=${invite} style=${{ marginBottom: 20 }}>
+      <input class="field" type="email" required aria-label="Mejl till den du handlar med" placeholder="Mejl till den du handlar med" value=${email} onInput=${(e) => setEmail(e.target.value)} style=${{ flex: 2 }} />
+      <button class="btn green press" style=${{ flex: 'none' }} disabled=${sending}>Bjud in</button>
+    </form>
+    <button class="link" style=${{ color: 'var(--red)' }} onClick=${() => setConfirm(true)}>${owner ? 'Radera listan' : 'Lämna listan'}</button>
+    ${confirm && html`<${Confirm} text=${owner ? `Radera ${list.name} för alla?` : `Lämna ${list.name}?`} ok=${owner ? 'Radera' : 'Lämna'} onOk=${leave} onCancel=${() => setConfirm(false)} />`}
+  </${Sheet}>`;
+}
+
+const TOAST_BOTTOM = 'calc(84px + env(safe-area-inset-bottom))'; // ovanför fältet nederst
+createRoot(document.getElementById('root')).render(html`<${React.Fragment}>
+  <${App} /><${Toaster} position="bottom-center" offset=${{ bottom: TOAST_BOTTOM }} mobileOffset=${{ bottom: TOAST_BOTTOM }} duration=${2500} toastOptions=${{ style: { fontFamily: 'Nunito', fontWeight: 800, borderRadius: 16 }, classNames: { actionButton: 'toast-act' } }} />
+</${React.Fragment}>`);
+// Service worker gör att appen startar utan nät. Fel här får aldrig stoppa appen.
+// esm.sh-modulerna som sidan laddade sparas i workerns cache (de kommer från webbläsarens cache, så inget hämtas två gånger).
+try {
+  navigator.serviceWorker?.register('sw.js').catch(() => {});
+  navigator.serviceWorker?.ready.then(() => caches.open('matlistan-v3')).then((c) => c.addAll(performance.getEntriesByType('resource').map((e) => e.name).filter((u) => u.startsWith('https://esm.sh/')))).catch(() => {});
+} catch {}
+</script>
+</body>
+</html>
